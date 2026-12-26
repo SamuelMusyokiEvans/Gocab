@@ -9,12 +9,17 @@ import {
 
 const listeners = new Set();
 
+const urlParams = new URLSearchParams(window.location.search);
+const isStudio = urlParams.get('studio') === '1';
+const initialView = urlParams.get('view') || 'customer';
+
 export const state = {
+  isStudio,
   backendConnected: false,
   lastToast: '',
   activeRideId: null,
-  studioMode: 'customer', // 'customer' | 'driver' | 'admin' | 'design'
-  customerScreen: 'home',
+  studioMode: initialView, // 'customer' | 'driver' | 'admin' | 'design'
+  customerScreen: isStudio ? 'home' : 'splash',
   driverScreen: 'dashboard',
   adminTab: 'overview',
 

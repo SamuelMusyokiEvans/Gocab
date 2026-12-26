@@ -496,8 +496,11 @@ export function renderCustomerScreen() {
 
         <div class="card-box">
           <div style="font-weight:800;font-size:14px;color:var(--gc-navy);margin-bottom:4px;">Switch Account Role</div>
-          <p style="font-size:12px;color:var(--gc-text-secondary);margin-bottom:10px;">Your account is approved for both Customer and Driver modes.</p>
-          <button class="btn-navy" data-action="switch-studio" data-mode="driver">Switch to Driver Interface</button>
+          <p style="font-size:12px;color:var(--gc-text-secondary);margin-bottom:10px;">Your account is approved for Customer, Driver, and Admin access.</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn-navy" data-action="switch-studio" data-mode="driver">Switch to Driver Interface</button>
+            <button class="btn-secondary" data-action="switch-studio" data-mode="admin">Open Admin Dashboard</button>
+          </div>
         </div>
 
         <button class="btn-danger" data-action="cust-nav" data-screen="auth">Log Out</button>

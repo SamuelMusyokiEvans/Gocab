@@ -79,7 +79,47 @@ button, input, select, textarea {
   box-shadow: var(--shadow-xs);
 }
 
-/* Mobile Workspace Layout */
+/* Clean Live App Container (Client Presentation Mode) */
+.live-app-wrap {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: #E9EEF5;
+}
+
+.live-app-shell {
+  width: 100%;
+  max-width: 420px;
+  height: 820px;
+  max-height: 92vh;
+  background: var(--gc-white);
+  border-radius: 28px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--gc-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (max-width: 520px) {
+  .live-app-wrap {
+    padding: 0;
+    background: var(--gc-white);
+    align-items: stretch;
+  }
+  .live-app-shell {
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+}
+
+/* Mobile Workspace Layout (Studio Mode) */
 .mobile-workspace {
   display: flex;
   justify-content: center;

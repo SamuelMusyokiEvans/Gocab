@@ -29,6 +29,18 @@ async function syncFromBackend() {
 }
 
 function renderPhoneShell(screens, activeId, navAction, bodyHtml, darkStatus = false) {
+  if (!state.isStudio) {
+    return `
+      <div class="live-app-wrap">
+        <div class="live-app-shell">
+          <div class="phone-content">
+            ${bodyHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   return `
     <div class="mobile-workspace">
       <aside class="screen-navigator">
@@ -91,6 +103,11 @@ function render() {
     mainContent = renderAdminDashboard();
   } else {
     mainContent = renderDesignSystem();
+  }
+
+  if (!state.isStudio) {
+    root.innerHTML = mainContent;
+    return;
   }
 
   root.innerHTML = `

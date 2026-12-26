@@ -270,7 +270,10 @@ export function renderAdminDashboard() {
             <h1 class="hero-title">${ADMIN_TABS.find(t => t.id === state.adminTab)?.label}</h1>
             <p style="font-size:13px;color:var(--gc-text-secondary);">GoCab Kenya Operations • Mwingi, Nairobi & Regional Towns</p>
           </div>
-          <span class="status-pill status-in-progress">MVP Admin v1.0</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="admin-btn-sm admin-btn-approve" data-action="switch-studio" data-mode="customer">← Back to Mobile App</button>
+            <span class="status-pill status-in-progress">MVP Admin v1.0</span>
+          </div>
         </div>
         ${bodyHtml}
       </main>
