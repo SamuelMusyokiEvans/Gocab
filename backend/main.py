@@ -28,6 +28,10 @@ def startup_event():
     init_db()
 
 
+# Ensure SQLite is initialized in serverless environments (e.g. Vercel)
+init_db()
+
+
 # ---------- Pydantic Schemas ----------
 class AuthPayload(BaseModel):
     name: Optional[str] = "Faith Mutua"
