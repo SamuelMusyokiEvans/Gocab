@@ -110,15 +110,18 @@ export function renderCustomerScreen() {
 
   if (s === 'auth') {
     return `
-      <div class="mobile-pad" style="flex:1;justify-content:space-between;">
+      <div class="mobile-pad" style="flex:1;justify-content:space-between;background:linear-gradient(180deg, #F4F8F6 0%, #FFFFFF 34%);">
         <div>
-          <div style="margin:8px 0 18px;">${GocabLogo('md', true)}</div>
-          <h2 class="hero-title" style="margin-bottom:6px;">${state.authMode === 'login' ? 'Welcome back' : 'Create your account'}</h2>
-          <p style="font-size:13px;color:var(--gc-text-secondary);margin-bottom:18px;">Sign in with your Kenyan mobile number to ride or drive.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px;">
+            ${GocabLogo('md', true)}
+            <span class="status-pill status-in-progress">Kenya • KSh</span>
+          </div>
+          <h2 class="hero-title" style="margin-bottom:6px;">${state.authMode === 'login' ? 'Welcome back' : 'Create your GoCab account'}</h2>
+          <p style="font-size:13px;color:var(--gc-text-secondary);margin-bottom:18px;">Ride across Kenya or earn as a verified GoCab driver.</p>
 
           <div style="display:flex;gap:8px;background:var(--gc-surface-muted);padding:4px;border-radius:12px;margin-bottom:16px;">
-            <button style="flex:1;border:none;padding:9px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;background:${state.authMode === 'login' ? '#fff' : 'transparent'};color:var(--gc-navy);" data-action="toggle-auth" data-mode="login">Login</button>
-            <button style="flex:1;border:none;padding:9px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;background:${state.authMode === 'register' ? '#fff' : 'transparent'};color:var(--gc-navy);" data-action="toggle-auth" data-mode="register">Register</button>
+            <button style="flex:1;border:none;padding:9px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;background:${state.authMode === 'register' ? '#fff' : 'transparent'};color:var(--gc-navy);" data-action="toggle-auth" data-mode="register">Create Account</button>
+            <button style="flex:1;border:none;padding:9px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;background:${state.authMode === 'login' ? '#fff' : 'transparent'};color:var(--gc-navy);" data-action="toggle-auth" data-mode="login">Sign In</button>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:12px;">
@@ -149,20 +152,27 @@ export function renderCustomerScreen() {
           </div>
         </div>
 
-        <button class="btn-primary" data-action="complete-auth">
-          Continue as ${state.userRole === 'driver' ? 'Driver' : 'Customer'} ${Icons.arrowRight}
-        </button>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn-primary" data-action="complete-auth">
+            ${state.authMode === 'login' ? 'Sign In' : 'Create Account'} as ${state.userRole === 'driver' ? 'Driver' : 'Customer'} ${Icons.arrowRight}
+          </button>
+          <button style="border:none;background:none;color:var(--gc-text-muted);font-size:12px;font-weight:700;padding:6px;cursor:pointer;" data-action="demo-login">
+            Or continue with Kenyan demo account
+          </button>
+        </div>
       </div>
     `;
   }
 
   if (s === 'home') {
+    const homeName = state.currentUser.name || 'GoCab Rider';
+    const homeInitials = homeName.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'GC';
     return `
       <div style="flex:1;display:flex;flex-direction:column;">
         <div class="app-header">
           ${GocabLogo('md', true)}
-          <button class="app-avatar-btn" data-action="cust-nav" data-screen="profile" title="Account">
-            ${Icons.user}
+          <button class="app-avatar-btn" style="background:var(--gc-navy);color:#fff;font-weight:800;font-size:12px;" data-action="cust-nav" data-screen="profile" title="Account">
+            ${homeInitials}
           </button>
         </div>
 

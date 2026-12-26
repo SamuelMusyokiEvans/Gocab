@@ -1,11 +1,9 @@
 import { state, setState, subscribe, calculateFare } from './state.js';
 import { api } from './api.js';
 import { KENYAN_LOCATIONS } from './data.js';
-import { GocabLogo } from './icons.js';
-import { CUSTOMER_SCREENS, renderCustomerScreen } from './views/customer.js';
-import { DRIVER_SCREENS, renderDriverScreen } from './views/driver.js';
+import { renderCustomerScreen } from './views/customer.js';
+import { renderDriverScreen } from './views/driver.js';
 import { renderAdminDashboard } from './views/admin.js';
-import { renderDesignSystem } from './views/designSystem.js';
 
 const root = document.getElementById('app');
 
@@ -28,42 +26,10 @@ async function syncFromBackend() {
   }
 }
 
-function renderPhoneShell(screens, activeId, navAction, bodyHtml, darkStatus = false) {
-  if (!state.isStudio) {
-    return `
-      <div class="live-app-wrap">
-        <div class="live-app-shell">
-          <div class="phone-content">
-            ${bodyHtml}
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
+function renderMobileApp(bodyHtml) {
   return `
-    <div class="mobile-workspace">
-      <aside class="screen-navigator">
-        <h3>${state.studioMode === 'customer' ? 'Customer Screens (12)' : 'Driver Screens (12)'}</h3>
-        <div class="screen-list">
-          ${screens.map((sc, idx) => `
-            <button class="screen-item ${sc.id === activeId ? 'active' : ''}" data-action="${navAction}" data-screen="${sc.id}">
-              <span class="screen-num">${idx + 1}</span>
-              <span>${sc.label}</span>
-            </button>
-          `).join('')}
-        </div>
-      </aside>
-
-      <div class="phone-frame">
-        <div class="phone-statusbar ${darkStatus ? 'dark' : ''}">
-          <span>9:41</span>
-          <div class="phone-notch"></div>
-          <div class="status-icons">
-            <span>5G</span>
-            <span class="battery-pill">85%</span>
-          </div>
-        </div>
+    <div class="live-app-wrap">
+      <div class="live-app-shell">
         <div class="phone-content">
           ${bodyHtml}
         </div>
@@ -73,59 +39,16 @@ function renderPhoneShell(screens, activeId, navAction, bodyHtml, darkStatus = f
 }
 
 function render() {
-  const studioTabs = [
-    { id: 'customer', label: 'Customer App' },
-    { id: 'driver', label: 'Driver App' },
-    { id: 'admin', label: 'Admin Web' },
-    { id: 'design', label: 'Design System' }
-  ];
-
-  let mainContent = '';
-  if (state.studioMode === 'customer') {
-    const darkStatus = state.customerScreen === 'splash';
-    mainContent = renderPhoneShell(
-      CUSTOMER_SCREENS,
-      state.customerScreen,
-      'cust-nav',
-      renderCustomerScreen(),
-      darkStatus
-    );
-  } else if (state.studioMode === 'driver') {
-    const darkStatus = state.driverScreen === 'incoming' || state.driverScreen === 'accept-reject';
-    mainContent = renderPhoneShell(
-      DRIVER_SCREENS,
-      state.driverScreen,
-      'drv-nav',
-      renderDriverScreen(),
-      darkStatus
-    );
-  } else if (state.studioMode === 'admin') {
-    mainContent = renderAdminDashboard();
-  } else {
-    mainContent = renderDesignSystem();
-  }
-
-  if (!state.isStudio) {
-    root.innerHTML = mainContent;
+  if (state.studioMode === 'admin') {
+    root.innerHTML = renderAdminDashboard();
     return;
   }
 
-  root.innerHTML = `
-    <header class="studio-bar">
-      <div class="studio-brand">
-        ${GocabLogo('sm', false)}
-        <span class="studio-badge">${state.backendConnected ? 'LIVE API • SQLite' : 'KENYA MVP • KSh'}</span>
-      </div>
-      <div class="studio-tabs">
-        ${studioTabs.map(t => `
-          <button class="studio-tab ${state.studioMode === t.id ? 'active' : ''}" data-action="switch-studio" data-mode="${t.id}">
-            ${t.label}
-          </button>
-        `).join('')}
-      </div>
-    </header>
-    ${mainContent}
-  `;
+  const bodyHtml = state.studioMode === 'driver'
+    ? renderDriverScreen()
+    : renderCustomerScreen();
+
+  root.innerHTML = renderMobileApp(bodyHtml);
 }
 
 // Delegated Event Handling
@@ -186,6 +109,25 @@ document.addEventListener('click', (e) => {
     });
 
     api.login({ name: enteredName, phone: enteredPhone, role: state.userRole }).then(syncFromBackend).catch(() => {});
+  } else if (action === 'demo-login') {
+    const demoUser = {
+      name: state.userRole === 'driver' ? 'Kamau Njoroge' : 'Faith Mutua',
+      phone: state.userRole === 'driver' ? '+254 720 654 321' : '+254 712 345 678',
+      email: 'demo@gocab.co.ke',
+      city: 'Mwingi Town',
+      canSwitchToDriver: true
+    };
+    try {
+      localStorage.setItem('gocab_session', JSON.stringify({ userRole: state.userRole, currentUser: demoUser }));
+    } catch {}
+    setState({
+      authError: '',
+      isAuthenticated: true,
+      currentUser: demoUser,
+      studioMode: state.userRole === 'driver' ? 'driver' : 'customer',
+      customerScreen: 'home',
+      driverScreen: 'dashboard'
+    });
   } else if (action === 'logout') {
     try { localStorage.removeItem('gocab_session'); } catch {}
     setState({

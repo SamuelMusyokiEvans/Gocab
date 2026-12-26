@@ -9,10 +9,6 @@ import {
 
 const listeners = new Set();
 
-const urlParams = new URLSearchParams(window.location.search);
-const isStudio = urlParams.get('studio') === '1';
-const initialView = urlParams.get('view') || 'customer';
-
 function loadSession() {
   try {
     const raw = localStorage.getItem('gocab_session');
@@ -25,20 +21,19 @@ function loadSession() {
 const savedSession = loadSession();
 
 export const state = {
-  isStudio,
   backendConnected: false,
   lastToast: '',
   activeRideId: null,
   isAuthenticated: Boolean(savedSession),
   authError: '',
-  studioMode: savedSession?.userRole === 'driver' && !urlParams.get('view') ? 'driver' : initialView,
-  customerScreen: isStudio ? 'home' : savedSession ? 'home' : 'splash',
+  studioMode: savedSession?.userRole === 'driver' ? 'driver' : 'customer', // 'customer' | 'driver' | 'admin'
+  customerScreen: savedSession ? 'home' : 'auth',
   driverScreen: 'dashboard',
   adminTab: 'overview',
 
   // Auth & Role
-  userRole: savedSession?.userRole || 'customer', // 'customer' | 'driver' | 'both'
-  authMode: 'login', // 'login' | 'register'
+  userRole: savedSession?.userRole || 'customer', // 'customer' | 'driver'
+  authMode: 'register', // 'login' | 'register'
   onboardingSlide: 0,
   currentUser: savedSession?.currentUser || {
     name: '',
