@@ -34,10 +34,15 @@ init_db()
 
 # ---------- Pydantic Schemas ----------
 class AuthPayload(BaseModel):
-    name: Optional[str] = "Faith Mutua"
+    name: Optional[str] = None
     phone: str
+    email: Optional[str] = None
+    password: str = "1234"
     role: str = "customer"
     city: str = "Mwingi"
+    vehicle: Optional[str] = None
+    plate: Optional[str] = None
+    category: Optional[str] = "GoCab Standard"
 
 
 class CreateRidePayload(BaseModel):
@@ -176,18 +181,64 @@ def login_or_register(payload: AuthPayload):
     existing = conn.execute("SELECT * FROM users WHERE phone = ?", (payload.phone,)).fetchone()
     if existing:
         user = dict(existing)
+        driver = None
+        if user["role"] == "driver":
+            drv_row = conn.execute("SELECT * FROM drivers WHERE phone = ?", (payload.phone,)).fetchone()
+            driver = dict(drv_row) if drv_row else None
         conn.close()
-        return {"user": user, "isNew": False}
+        return {"user": user, "driver": driver, "isNew": False}
 
-    new_id = f"CUS-{secrets.randbelow(899) + 100}"
+    new_id = f"{'DRV' if payload.role == 'driver' else 'CUS'}-{secrets.randbelow(899) + 100}"
     conn.execute(
-        "INSERT INTO users (id, name, phone, city, role) VALUES (?, ?, ?, ?, ?)",
-        (new_id, payload.name or "GoCab User", payload.phone, payload.city, payload.role),
+        "INSERT INTO users (id, name, phone, email, password, city, role) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (new_id, payload.name or "GoCab User", payload.phone, payload.email or "", payload.password, payload.city, payload.role),
     )
+    driver = None
+    if payload.role == "driver":
+        drv_id = f"DRV-{secrets.randbelow(899) + 100}"
+        conn.execute(
+            """INSERT INTO drivers (id, user_id, name, phone, city, vehicle, plate, category, status, online)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending', 1)""",
+            (
+                drv_id,
+                new_id,
+                payload.name or "GoCab Driver",
+                payload.phone,
+                payload.city,
+                payload.vehicle or "Toyota Axio (White)",
+                payload.plate or "KDM 001A",
+                payload.category or "GoCab Standard",
+            ),
+        )
+        driver = dict(conn.execute("SELECT * FROM drivers WHERE id = ?", (drv_id,)).fetchone())
     conn.commit()
     user = dict(conn.execute("SELECT * FROM users WHERE id = ?", (new_id,)).fetchone())
     conn.close()
-    return {"user": user, "isNew": True}
+    return {"user": user, "driver": driver, "isNew": True}
+
+
+@app.get("/api/rides/pending")
+def get_pending_rides():
+    conn = get_conn()
+    rows = conn.execute("SELECT * FROM rides WHERE status = 'Requested' ORDER BY rowid DESC").fetchall()
+    conn.close()
+    return {"rides": [dict(r) for r in rows]}
+
+
+@app.get("/api/rides/{ride_id}")
+def get_ride(ride_id: str):
+    conn = get_conn()
+    row = conn.execute("SELECT * FROM rides WHERE id = ?", (ride_id,)).fetchone()
+    if not row:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Ride not found")
+    ride = dict(row)
+    driver = None
+    if ride.get("driver_id"):
+        drv = conn.execute("SELECT * FROM drivers WHERE id = ?", (ride["driver_id"],)).fetchone()
+        driver = dict(drv) if drv else None
+    conn.close()
+    return {"ride": ride, "driver": driver}
 
 
 @app.post("/api/rides")

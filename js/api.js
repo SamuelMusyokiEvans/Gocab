@@ -13,6 +13,8 @@ export const api = {
   bootstrap: () => request('/api/bootstrap'),
   login: (payload) => request('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   createRide: (payload) => request('/api/rides', { method: 'POST', body: JSON.stringify(payload) }),
+  getPendingRides: () => request('/api/rides/pending'),
+  getRide: (rideId) => request(`/api/rides/${rideId}`),
   updateRideStatus: (rideId, payload) =>
     request(`/api/rides/${rideId}/status`, { method: 'PATCH', body: JSON.stringify(payload) }),
   stkPush: (payload) => request('/api/mpesa/stkpush', { method: 'POST', body: JSON.stringify(payload) }),

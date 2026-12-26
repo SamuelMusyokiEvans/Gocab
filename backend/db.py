@@ -27,8 +27,9 @@ def init_db() -> None:
             name TEXT NOT NULL,
             phone TEXT UNIQUE NOT NULL,
             email TEXT,
+            password TEXT DEFAULT '1234',
             city TEXT DEFAULT 'Mwingi',
-            role TEXT DEFAULT 'customer', -- customer | driver | both
+            role TEXT DEFAULT 'customer', -- customer | driver | admin
             rating REAL DEFAULT 4.9,
             trips INTEGER DEFAULT 0,
             status TEXT DEFAULT 'Active',

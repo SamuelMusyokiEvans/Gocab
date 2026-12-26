@@ -18,15 +18,26 @@ function loadSession() {
   }
 }
 
+function loadLocalRides() {
+  try {
+    const raw = localStorage.getItem('gocab_rides');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 const savedSession = loadSession();
+const isAdminHash = window.location.hash === '#admin' || window.location.pathname.endsWith('/admin');
 
 export const state = {
   backendConnected: false,
   lastToast: '',
   activeRideId: null,
   isAuthenticated: Boolean(savedSession),
+  adminAuthenticated: sessionStorage.getItem('gocab_admin') === '1',
   authError: '',
-  studioMode: savedSession?.userRole === 'driver' ? 'driver' : 'customer', // 'customer' | 'driver' | 'admin'
+  studioMode: isAdminHash ? 'admin' : savedSession?.userRole === 'driver' ? 'driver' : 'customer',
   customerScreen: savedSession ? 'home' : 'auth',
   driverScreen: 'dashboard',
   adminTab: 'overview',
@@ -39,40 +50,34 @@ export const state = {
     name: '',
     phone: '',
     email: '',
-    city: 'Mwingi Town',
-    canSwitchToDriver: true
+    city: 'Mwingi Town'
   },
+  currentDriver: savedSession?.currentDriver || null,
 
   // Customer Ride Flow
   pickupId: 'mwingi-cbd',
   destinationId: 'mwingi-town',
   selectedCategory: 'standard',
   paymentMethod: 'M-Pesa',
-  mpesaPhone: '0712 345 678',
-  activeRideStatus: 'Requested', // Requested | Accepted | In Progress | Completed | Cancelled
+  mpesaPhone: savedSession?.currentUser?.phone || '0712 345 678',
+  activeRideStatus: 'Requested',
   rideRating: 5,
   rideComment: '',
 
   // Driver State
   driverOnline: true,
-  incomingRequestVisible: true,
-  driverActiveTrip: {
-    id: 'GC-8942',
-    passenger: 'Faith Mutua',
-    phone: '+254 712 345 678',
-    rating: 4.9,
-    pickup: 'Mwingi CBD (Near Equity Bank)',
-    destination: 'Mwingi Town Stage',
-    distance: '4.8 km',
-    fare: 450,
-    payment: 'M-Pesa',
-    status: 'Requested'
+  driverActiveTrip: null,
+  driverDocs: {
+    nationalId: { status: 'Verified', file: 'national_id.jpg' },
+    drivingLicense: { status: 'Verified', file: 'dl_class_b.jpg' },
+    ntsa: { status: 'Pending', file: '' },
+    insurance: { status: 'Pending', file: '' }
   },
 
-  // Shared Operational Data (used by Customer, Driver & Admin)
+  // Shared Operational Data
   customers: structuredClone(INITIAL_CUSTOMERS),
   drivers: structuredClone(INITIAL_DRIVERS),
-  rides: structuredClone(INITIAL_RIDES),
+  rides: loadLocalRides() || structuredClone(INITIAL_RIDES),
   payments: structuredClone(INITIAL_PAYMENTS),
   categories: structuredClone(RIDE_CATEGORIES),
   commissionRate: 15,

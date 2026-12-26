@@ -13,6 +13,30 @@ const ADMIN_TABS = [
 ];
 
 export function renderAdminDashboard() {
+  if (!state.adminAuthenticated) {
+    return `
+      <div class="live-app-wrap">
+        <div class="card-box" style="width:100%;max-width:400px;padding:28px;">
+          <div style="margin-bottom:16px;">${GocabLogo('md', true)}</div>
+          <h2 class="hero-title" style="font-size:22px;margin-bottom:6px;">Admin Operations Portal</h2>
+          <p style="font-size:13px;color:var(--gc-text-secondary);margin-bottom:18px;">Authorized GoCab Kenya staff only.</p>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <label class="field-label">Admin Email</label>
+              <input id="admin-email" class="text-input" type="email" value="admin@gocab.co.ke" />
+            </div>
+            <div>
+              <label class="field-label">Password</label>
+              <input id="admin-pass" class="text-input" type="password" value="admin2026" />
+            </div>
+            ${state.authError ? `<div style="font-size:12px;color:var(--gc-danger);font-weight:700;">${state.authError}</div>` : ''}
+            <button class="btn-primary" data-action="admin-login">Sign In to Admin Dashboard</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   const pendingDrivers = state.drivers.filter(d => d.status === 'Pending');
   const totalRevenue = state.rides.filter(r => r.status === 'Completed').reduce((s, r) => s + r.fare, 0);
 
@@ -271,8 +295,8 @@ export function renderAdminDashboard() {
             <p style="font-size:13px;color:var(--gc-text-secondary);">GoCab Kenya Operations • Mwingi, Nairobi & Regional Towns</p>
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
-            <button class="admin-btn-sm admin-btn-approve" data-action="switch-studio" data-mode="customer">← Back to Mobile App</button>
-            <span class="status-pill status-in-progress">MVP Admin v1.0</span>
+            <span class="status-pill status-in-progress">GoCab Operations</span>
+            <button class="admin-btn-sm admin-btn-reject" data-action="admin-logout">Sign Out</button>
           </div>
         </div>
         ${bodyHtml}
