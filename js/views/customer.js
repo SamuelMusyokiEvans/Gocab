@@ -125,13 +125,14 @@ export function renderCustomerScreen() {
             ${state.authMode === 'register' ? `
               <div>
                 <label class="field-label">Full Name</label>
-                <input class="text-input" type="text" value="${state.currentUser.name}" placeholder="e.g. Faith Mutua" />
+                <input id="auth-name" class="text-input" type="text" value="${state.currentUser.name || ''}" placeholder="e.g. Samuel Musyoki" />
               </div>
             ` : ''}
             <div>
               <label class="field-label">Phone Number (Kenya)</label>
-              <input class="text-input" type="tel" value="${state.currentUser.phone}" placeholder="+254 712 345 678" />
+              <input id="auth-phone" class="text-input" type="tel" value="${state.currentUser.phone || ''}" placeholder="+254 712 345 678" />
             </div>
+            ${state.authError ? `<div style="font-size:12px;color:var(--gc-danger);font-weight:700;">${state.authError}</div>` : ''}
             <div>
               <label class="field-label">Select Account Role</label>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -472,6 +473,8 @@ export function renderCustomerScreen() {
   }
 
   // Profile & Settings
+  const displayName = state.currentUser.name || 'GoCab Rider';
+  const initials = displayName.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'GC';
   return `
     <div style="flex:1;display:flex;flex-direction:column;">
       <div class="app-header">
@@ -480,10 +483,10 @@ export function renderCustomerScreen() {
       </div>
       <div class="mobile-pad" style="flex:1;">
         <div class="card-box" style="display:flex;align-items:center;gap:14px;">
-          <div style="width:52px;height:52px;border-radius:50%;background:var(--gc-navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;">FM</div>
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--gc-navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;">${initials}</div>
           <div>
-            <div style="font-size:16px;font-weight:800;color:var(--gc-navy);">${state.currentUser.name}</div>
-            <div style="font-size:12px;color:var(--gc-text-muted);">${state.currentUser.phone}</div>
+            <div style="font-size:16px;font-weight:800;color:var(--gc-navy);">${displayName}</div>
+            <div style="font-size:12px;color:var(--gc-text-muted);">${state.currentUser.phone || '+254 712 345 678'}</div>
             <div style="font-size:12px;color:var(--gc-emerald);font-weight:700;">4.9 ★ Customer</div>
           </div>
         </div>
@@ -503,7 +506,7 @@ export function renderCustomerScreen() {
           </div>
         </div>
 
-        <button class="btn-danger" data-action="cust-nav" data-screen="auth">Log Out</button>
+        <button class="btn-danger" data-action="logout">Log Out</button>
       </div>
     </div>
     ${renderBottomNav('profile')}

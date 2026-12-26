@@ -13,24 +13,37 @@ const urlParams = new URLSearchParams(window.location.search);
 const isStudio = urlParams.get('studio') === '1';
 const initialView = urlParams.get('view') || 'customer';
 
+function loadSession() {
+  try {
+    const raw = localStorage.getItem('gocab_session');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+const savedSession = loadSession();
+
 export const state = {
   isStudio,
   backendConnected: false,
   lastToast: '',
   activeRideId: null,
-  studioMode: initialView, // 'customer' | 'driver' | 'admin' | 'design'
-  customerScreen: isStudio ? 'home' : 'splash',
+  isAuthenticated: Boolean(savedSession),
+  authError: '',
+  studioMode: savedSession?.userRole === 'driver' && !urlParams.get('view') ? 'driver' : initialView,
+  customerScreen: isStudio ? 'home' : savedSession ? 'home' : 'splash',
   driverScreen: 'dashboard',
   adminTab: 'overview',
 
   // Auth & Role
-  userRole: 'customer', // 'customer' | 'driver' | 'both'
+  userRole: savedSession?.userRole || 'customer', // 'customer' | 'driver' | 'both'
   authMode: 'login', // 'login' | 'register'
   onboardingSlide: 0,
-  currentUser: {
-    name: 'Faith Mutua',
-    phone: '+254 712 345 678',
-    email: 'faith.mutua@gmail.com',
+  currentUser: savedSession?.currentUser || {
+    name: '',
+    phone: '',
+    email: '',
     city: 'Mwingi Town',
     canSwitchToDriver: true
   },

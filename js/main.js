@@ -153,11 +153,47 @@ document.addEventListener('click', (e) => {
   } else if (action === 'select-role') {
     setState({ userRole: el.dataset.role });
   } else if (action === 'complete-auth') {
-    if (state.userRole === 'driver') {
-      setState({ studioMode: 'driver', driverScreen: 'dashboard' });
-    } else {
-      setState({ studioMode: 'customer', customerScreen: 'home' });
+    const nameInput = document.getElementById('auth-name');
+    const phoneInput = document.getElementById('auth-phone');
+    const enteredPhone = (phoneInput?.value || state.currentUser.phone || '').trim();
+    const enteredName = (nameInput?.value || state.currentUser.name || 'GoCab User').trim();
+
+    if (!enteredPhone || enteredPhone.replace(/\D/g, '').length < 9) {
+      setState({ authError: 'Please enter a valid Kenyan phone number (e.g. +254 712 345 678).' });
+      return;
     }
+
+    const updatedUser = {
+      ...state.currentUser,
+      name: enteredName,
+      phone: enteredPhone
+    };
+
+    try {
+      localStorage.setItem('gocab_session', JSON.stringify({
+        userRole: state.userRole,
+        currentUser: updatedUser
+      }));
+    } catch {}
+
+    setState({
+      authError: '',
+      isAuthenticated: true,
+      currentUser: updatedUser,
+      studioMode: state.userRole === 'driver' ? 'driver' : 'customer',
+      customerScreen: 'home',
+      driverScreen: 'dashboard'
+    });
+
+    api.login({ name: enteredName, phone: enteredPhone, role: state.userRole }).then(syncFromBackend).catch(() => {});
+  } else if (action === 'logout') {
+    try { localStorage.removeItem('gocab_session'); } catch {}
+    setState({
+      isAuthenticated: false,
+      authError: '',
+      studioMode: 'customer',
+      customerScreen: 'auth'
+    });
   } else if (action === 'select-category') {
     setState({ selectedCategory: el.dataset.cat });
   } else if (action === 'swap-locations') {
@@ -174,8 +210,13 @@ document.addEventListener('click', (e) => {
     const catName = state.categories.find(c => c.id === state.selectedCategory)?.name || 'GoCab Standard';
     const fare = calculateFare(state.pickupId, state.destinationId, state.selectedCategory);
     setState({ activeRideStatus: 'Requested', customerScreen: 'searching' });
+    setTimeout(() => {
+      if (state.customerScreen === 'searching' && state.activeRideStatus === 'Requested') {
+        setState({ activeRideStatus: 'Accepted', customerScreen: 'assigned' });
+      }
+    }, 2200);
     api.createRide({
-      customer_name: state.currentUser.name,
+      customer_name: state.currentUser.name || 'GoCab Rider',
       pickup: p,
       destination: d,
       category: catName,
