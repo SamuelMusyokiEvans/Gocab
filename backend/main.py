@@ -195,22 +195,26 @@ def login_or_register(payload: AuthPayload):
     )
     driver = None
     if payload.role == "driver":
-        drv_id = f"DRV-{secrets.randbelow(899) + 100}"
-        conn.execute(
-            """INSERT INTO drivers (id, user_id, name, phone, city, vehicle, plate, category, status, online)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending', 1)""",
-            (
-                drv_id,
-                new_id,
-                payload.name or "GoCab Driver",
-                payload.phone,
-                payload.city,
-                payload.vehicle or "Toyota Axio (White)",
-                payload.plate or "KDM 001A",
-                payload.category or "GoCab Standard",
-            ),
-        )
-        driver = dict(conn.execute("SELECT * FROM drivers WHERE id = ?", (drv_id,)).fetchone())
+        existing_drv = conn.execute("SELECT * FROM drivers WHERE phone = ?", (payload.phone,)).fetchone()
+        if existing_drv:
+            driver = dict(existing_drv)
+        else:
+            drv_id = f"DRV-{secrets.randbelow(899) + 100}"
+            conn.execute(
+                """INSERT INTO drivers (id, user_id, name, phone, city, vehicle, plate, category, status, online)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending', 1)""",
+                (
+                    drv_id,
+                    new_id,
+                    payload.name or "GoCab Driver",
+                    payload.phone,
+                    payload.city,
+                    payload.vehicle or "Toyota Axio (White)",
+                    payload.plate or "KDM 001A",
+                    payload.category or "GoCab Standard",
+                ),
+            )
+            driver = dict(conn.execute("SELECT * FROM drivers WHERE id = ?", (drv_id,)).fetchone())
     conn.commit()
     user = dict(conn.execute("SELECT * FROM users WHERE id = ?", (new_id,)).fetchone())
     conn.close()
